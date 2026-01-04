@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legend Cash | أسطورة الربح</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00ff88;
+            --bg-dark: #050a07;
+            --card-bg: #0d1a12;
+            --gold: #f1c40f;
+            --silver: #bdc3c7;
+            --bronze: #cd7f32;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background-color: var(--bg-dark); color: white; overflow-x: hidden; }
+
+        #auth-screen {
+            position: fixed; inset: 0; background: radial-gradient(circle, #0d2b1a, #050a07);
+            z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;
+        }
+        .auth-container {
+            background: var(--card-bg); padding: 30px; border-radius: 20px; width: 100%; max-width: 400px;
+            border: 2px solid var(--primary-color); box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+        .auth-container h2 { text-align: center; color: var(--primary-color); margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group input {
+            width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #1a3324;
+            background: #000; color: white; outline: none; transition: 0.3s;
+        }
+        .btn-primary {
+            width: 100%; padding: 12px; border: none; border-radius: 10px;
+            background: var(--primary-color); color: #000; font-weight: bold; cursor: pointer;
+        }
+
+        #main-app { display: none; padding-bottom: 80px; }
+        header {
+            padding: 20px; background: var(--card-bg); display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid #1a3324; position: sticky; top: 0; z-index: 100;
+        }
+        .balance-box {
+            background: #000; padding: 5px 15px; border-radius: 20px; border: 1px solid var(--gold);
+            color: var(--gold); font-weight: bold; display: flex; align-items: center; gap: 5px;
+        }
+        .logout-icon { color: #ff4d4d; cursor: pointer; font-size: 1.2rem; }
+
+        .page { display: none; padding: 20px; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        .game-card {
+            background: var(--card-bg); padding: 20px; border-radius: 15px; text-align: center;
+            border: 1px solid #1a3324; cursor: pointer;
+        }
+        .game-card i { font-size: 2rem; color: var(--primary-color); margin-bottom: 10px; }
+
+        .offers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .offer-partner {
+            background: var(--card-bg); height: 100px; border-radius: 15px;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+            border: 1px solid #1a3324; position: relative; cursor: pointer;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; background: var(--card-bg);
+            display: flex; justify-content: space-around; padding: 10px; border-top: 1px solid #1a3324;
+        }
+        .nav-item { color: #555; text-align: center; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--primary-color); }
+
+        .rank-item {
+            display: flex; align-items: center; padding: 15px; background: var(--card-bg);
+            margin-bottom: 10px; border-radius: 12px; gap: 15px;
+        }
+        .rank-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; }
+        .rank-1 { background: var(--gold); }
+        .rank-2 { background: var(--silver); }
+        .rank-3 { background: #cd7f32; }
+
+        .withdraw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .withdraw-card { background: white; color: black; padding: 15px; border-radius: 12px; text-align: center; font-weight: bold; cursor: pointer; }
+        .withdraw-card img { width: 45px; height: 45px; object-fit: contain; margin-bottom: 5px; display: block; margin: 0 auto; }
+
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000;
+            display: none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-content {
+            background: var(--card-bg); padding: 25px; border-radius: 20px; width: 100%; max-width: 350px;
+            text-align: center; border: 1px solid var(--primary-color); position: relative;
+        }
+        .close-modal { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; }
+
+        .history-tabs { display: flex; gap: 5px; margin-bottom: 20px; }
+        .h-tab {
+            flex: 1; padding: 10px; border-radius: 8px; text-align: center; font-size: 0.8rem;
+            cursor: pointer; background: #000; border: 1px solid #1a3324;
+        }
+        .h-tab.red { color: #ff4d4d; }
+        .h-tab.yellow { color: var(--gold); }
+        .h-tab.green { color: var(--primary-color); }
+
+        .admin-edit-btn { background: var(--primary-color); color: black; padding: 2px 8px; border-radius: 5px; font-size: 0.7rem; cursor: pointer; margin-right: auto; }
+        .admin-action-btns { display: flex; gap: 5px; margin-top: 10px; }
+        .admin-btn { padding: 5px; border-radius: 5px; border: none; font-size: 0.7rem; cursor: pointer; flex: 1; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-container">
+            <h2>بوابة الدخول</h2>
+            <div class="input-group"><input type="text" id="reg-name" placeholder="الاسم المستعار"></div>
+            <div class="input-group"><input type="text" id="reg-email" placeholder="اسم الهوية الرقمية"></div>
+            <div class="input-group"><input type="password" id="reg-pass" placeholder="الرمز السري الخاص بك"></div>
+            <div class="input-group"><input type="password" id="reg-confirm" placeholder="تأكيد الرمز"></div>
+            <button class="btn-primary" onclick="handleAuth()">دخول</button>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <header>
+            <div class="user-info">
+                <i class="fas fa-sign-out-alt logout-icon" onclick="confirmLogout()"></i>
+                <span id="display-name">المستخدم</span>
+            </div>
+            <div class="balance-box"><span id="user-points">0</span><i class="fas fa-coins"></i></div>
+        </header>
+
+        <div id="home-page" class="page active">
+            <div class="games-grid">
+                <div class="game-card" onclick="checkTimer('scratch')"><i class="fas fa-ticket-alt"></i><p>الكوبون اليومي</p></div>
+                <div class="game-card" onclick="checkTimer('wheel')"><i class="fas fa-spinner"></i><p>العجلة الدوارة</p></div>
+            </div>
+            <div class="offers-section">
+                <h3>مساحة المكافآت</h3>
+                <div class="offers-grid">
+                    <div class="offer-partner" onclick="openOfferAlert('https://torox.io/ifr/show/27483/4904417/13500/0/0')">بوابة 1</div>
+                    <div class="offer-partner" onclick="openOfferAlert('https://www.ayetstudios.com/offers/web_offerwall/8055?external_identifier=4904417')">بوابة 2</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ranks-page" class="page"><h3>المتصدرين</h3><div id="leaderboard-list"></div></div>
+        <div id="invite-page" class="page">
+            <div class="auth-container" style="border-style: dashed; width: 100%;">
+                <p style="text-align:center">رمز الإحالة</p>
+                <h2 id="my-invite-code" style="letter-spacing: 5px; margin: 15px 0;">CODE</h2>
+                <input type="text" id="friend-code-input" placeholder="أدخل رمز الصديق" style="width:100%; padding:12px; background:#000; border:1px solid var(--primary-color); border-radius:10px; color:white; text-align:center;">
+                <button class="btn-primary" style="margin-top:15px" onclick="redeemFriendCode()">استرداد</button>
+            </div>
+        </div>
+        <div id="withdraw-page" class="page">
+            <div class="withdraw-grid">
+                <div class="withdraw-card" onclick="showWithdrawOptions('Google Play')"><img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/Google_Play_Arrow_logo.svg">Google Play</div>
+                <div class="withdraw-card" onclick="showWithdrawOptions('Amazon')"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg">Amazon</div>
+                <div class="withdraw-card" onclick="showWithdrawOptions('Roblox')"><img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Roblox_player_icon_black.svg">Roblox</div>
+                <div class="withdraw-card" onclick="showWithdrawOptions('Visa')"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg">Visa</div>
+                <div class="withdraw-card" style="background:#da291c; color:white;" onclick="showWithdrawOptions('Ooredoo')"><img src="https://upload.wikimedia.org/wikipedia/ar/0/07/Ooredoo_logo.png">Ooredoo</div>
+            </div>
+        </div>
+        <div id="history-page" class="page">
+            <div class="history-tabs">
+                <div class="h-tab red" onclick="filterHistory('cancelled')">ملغى</div>
+                <div class="h-tab yellow" onclick="filterHistory('pending')">انتظار</div>
+                <div class="h-tab green" onclick="filterHistory('completed')">تم</div>
+            </div>
+            <div id="history-content"></div>
+        </div>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchPage('home-page', this)"><i class="fas fa-home"></i><span>الرئيسية</span></div>
+            <div class="nav-item" onclick="switchPage('ranks-page', this)"><i class="fas fa-trophy"></i><span>الرتب</span></div>
+            <div class="nav-item" onclick="switchPage('invite-page', this)"><i class="fas fa-user-plus"></i><span>دعوة</span></div>
+            <div class="nav-item" onclick="switchPage('withdraw-page', this)"><i class="fas fa-wallet"></i><span>محفظتي</span></div>
+            <div class="nav-item" onclick="switchPage('history-page', this)"><i class="fas fa-history"></i><span>سجلاتي</span></div>
+        </nav>
+    </div>
+
+    <div id="game-modal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeModal()">&times;</span><div id="modal-body"></div></div></div>
+
+    <script>
+        let users = JSON.parse(localStorage.getItem('users')) || [{name: "Mohamed Admin", email: "mohamed", pass: "1", points: 100000, code: "BOSS", usedCode: true}];
+        let currentUser = null;
+        let isAdmin = false;
+        let requests = JSON.parse(localStorage.getItem('requests')) || [];
+
+        function saveData() { localStorage.setItem('users', JSON.stringify(users)); localStorage.setItem('requests', JSON.stringify(requests)); }
+
+        function handleAuth() {
+            const n = document.getElementById('reg-name').value, e = document.getElementById('reg-email').value, p = document.getElementById('reg-pass').value, c = document.getElementById('reg-confirm').value;
+            if (e === "mohamed" && p === "1" && c === "3") {
+                currentUser = users.find(u => u.email === "mohamed"); isAdmin = true; showApp(); return;
+            }
+            let uIdx = users.findIndex(u => u.email === e);
+            if (uIdx === -1) {
+                let nu = { name: n, email: e, pass: p, points: 0, code: "LGD" + Math.floor(1000+Math.random()*9000), usedCode: false, lastScratch: 0, lastWheel: 0 };
+                users.push(nu); currentUser = nu;
+            } else { if (users[uIdx].pass !== p) return alert("خطأ!"); currentUser = users[uIdx]; }
+            isAdmin = false; saveData(); showApp();
+        }
+
+        function showApp() { document.getElementById('auth-screen').style.display = 'none'; document.getElementById('main-app').style.display = 'block'; updateUI(); }
+        
+        function checkTimer(type) {
+            const now = Date.now(), lastTime = (type === 'scratch') ? (currentUser.lastScratch || 0) : (currentUser.lastWheel || 0);
+            const diff = now - lastTime, day = 86400000;
+            if (diff < day) showCountdown(day - diff, type);
+            else { if (type === 'scratch') openScratch(); else openWheel(); }
+        }
+
+        function showCountdown(ms, type) {
+            document.getElementById('modal-body').innerHTML = `<i class="fas fa-clock" style="font-size:3rem; color:var(--primary-color)"></i><h3 style="margin-top:15px">انتظر العودة</h3><h2 id="timer-display" style="color:var(--gold); margin:15px 0;">00:00:00</h2>`;
+            document.getElementById('game-modal').style.display = 'flex';
+            const timerInterval = setInterval(() => {
+                const now = Date.now(), lastTime = (type === 'scratch') ? (currentUser.lastScratch || 0) : (currentUser.lastWheel || 0);
+                const currentDiff = 86400000 - (now - lastTime);
+                if (currentDiff <= 0) { clearInterval(timerInterval); closeModal(); return; }
+                const h = Math.floor(currentDiff / 3600000), m = Math.floor((currentDiff % 3600000) / 60000), s = Math.floor((currentDiff % 60000) / 1000);
+                const display = document.getElementById('timer-display');
+                if (display) display.innerText = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                else clearInterval(timerInterval);
+            }, 1000);
+        }
+
+        function openScratch() {
+            const rand = Math.random() * 100;
+            let win = rand < 60 ? Math.floor(Math.random()*5)+1 : rand < 90 ? Math.floor(Math.random()*25)+5 : Math.floor(Math.random()*900)+100;
+            document.getElementById('modal-body').innerHTML = `<h2>ربحت!</h2><h1 style="color:var(--gold)">${win}</h1><button class="btn-primary" onclick="claimPoints(${win}, 'scratch')">استلام</button>`;
+            document.getElementById('game-modal').style.display = 'flex';
+        }
+
+        function openWheel() {
+            const win = [5, 10, 20, 50, 100][Math.floor(Math.random()*5)];
+            document.getElementById('modal-body').innerHTML = `<div style="width:50px; height:50px; border:4px solid var(--primary-color); border-radius:50%; margin:10px auto; animation:spin 1s infinite linear;"></div><h2>مبروك!</h2><h1>${win}</h1><button class="btn-primary" onclick="claimPoints(${win}, 'wheel')">استلام</button>`;
+            document.getElementById('game-modal').style.display = 'flex';
+        }
+
+        function claimPoints(a, t) {
+            currentUser.points += a; if (t === 'scratch') currentUser.lastScratch = Date.now(); if (t === 'wheel') currentUser.lastWheel = Date.now();
+            updateUI(); saveData(); closeModal();
+        }
+
+        function openOfferAlert(url) {
+            document.getElementById('modal-body').innerHTML = `<i class="fas fa-exclamation-circle" style="font-size:3rem; color:var(--gold)"></i><h3 style="margin-top:15px">تنبيه</h3><p style="margin:10px 0;">سيتم إضافة النقاط بعد الفحص.</p><button class="btn-primary" onclick="window.open('${url}')">دخول</button>`;
+            document.getElementById('game-modal').style.display = 'flex';
+        }
+
+        function showWithdrawOptions(m) {
+            let opts = (m === 'Roblox') ? [100, 500] : [5, 10, 50];
+            let h = `<h3>${m}</h3><div style="display:grid; gap:10px; margin-top:10px;">`;
+            opts.forEach(o => { let c = (m === 'Roblox') ? o : o * 1000; h += `<button class="btn-primary" style="background:#222; color:#fff;" onclick="processWithdraw('${m}', ${o}, ${c})">${o} (${c}ن)</button>`; });
+            document.getElementById('modal-body').innerHTML = h + `</div>`;
+            document.getElementById('game-modal').style.display = 'flex';
+        }
+
+        function processWithdraw(m, v, c) {
+            if (currentUser.points < c) return alert("غير كافٍ!");
+            document.getElementById('modal-body').innerHTML = `جاري التحقق...`;
+            setTimeout(() => {
+                document.getElementById('modal-body').innerHTML = `<h3>أرسل الطلب</h3><button class="btn-primary" onclick="confirmRequest('${m}', ${v}, ${c}, true)">ارسال</button>`;
+            }, 1000);
+        }
+
+        function confirmRequest(m, v, c, wa) {
+            currentUser.points -= c;
+            requests.push({ id: Date.now(), email: currentUser.email, item: m + " " + v, cost: c, status: 'pending', date: new Date().toLocaleDateString() });
+            updateUI(); saveData(); if(wa) window.open("https://wa.me/21628401073"); closeModal();
+        }
+
+        function adminEditUser(email) {
+            let u = users.find(x => x.email === email);
+            let p = prompt("تعديل الرصيد:", u.points);
+            if(p !== null) { u.points = parseInt(p); updateUI(); saveData(); renderLeaderboard(); }
+        }
+
+        function renderLeaderboard() {
+            const sorted = [...users].sort((a,b) => b.points - a.points);
+            let h = ""; sorted.forEach((u, i) => {
+                let c = i === 0 ? "rank-1" : i === 1 ? "rank-2" : i === 2 ? "rank-3" : "";
+                h += `<div class="rank-item"><div class="rank-num ${c}">${i+1}</div><div style="flex:1">${u.name}</div><div style="color:var(--gold)">${u.points}ن</div>
+                ${isAdmin ? `<div class="admin-edit-btn" onclick="adminEditUser('${u.email}')">تعديل</div>` : ''}</div>`;
+            });
+            document.getElementById('leaderboard-list').innerHTML = h;
+        }
+
+        function adminSetStatus(id, newStatus) {
+            let r = requests.find(x => x.id === id);
+            if(newStatus === 'cancelled') { let u = users.find(x => x.email === r.email); if(u) u.points += r.cost; }
+            r.status = newStatus; saveData(); filterHistory(newStatus);
+        }
+
+        function filterHistory(s) {
+            const f = requests.filter(r => (isAdmin || r.email === currentUser.email) && r.status === s);
+            let h = f.length ? "" : "<p>فارغ</p>";
+            f.forEach(r => {
+                h += `<div class="rank-item" style="flex-direction:column; align-items:flex-start;">
+                    <div style="display:flex; justify-content:space-between; width:100%;"><span>${r.item}</span><span>${r.date}</span></div>
+                    ${isAdmin ? `<div class="admin-action-btns">
+                        <button class="admin-btn" style="background:var(--primary-color)" onclick="adminSetStatus(${r.id}, 'completed')">تم</button>
+                        <button class="admin-btn" style="background:#ff4d4d" onclick="adminSetStatus(${r.id}, 'cancelled')">فشل</button>
+                    </div>` : ''}
+                </div>`;
+            });
+            document.getElementById('history-content').innerHTML = h;
+        }
+
+        function switchPage(p, el) {
+            document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(p).classList.add('active'); el.classList.add('active');
+            if(p === 'history-page') filterHistory('pending');
+        }
+
+        function updateUI() {
+            document.getElementById('display-name').innerText = currentUser.name;
+            document.getElementById('user-points').innerText = currentUser.points;
+            document.getElementById('my-invite-code').innerText = currentUser.code;
+   
